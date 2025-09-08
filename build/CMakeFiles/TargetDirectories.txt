@@ -1,3 +1,0 @@
-C:/dev/GraphicsProgramming/build/CMakeFiles/GraphicsProgramming.dir
-C:/dev/GraphicsProgramming/build/CMakeFiles/edit_cache.dir
-C:/dev/GraphicsProgramming/build/CMakeFiles/rebuild_cache.dir
