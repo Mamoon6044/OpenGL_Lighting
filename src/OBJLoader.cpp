@@ -3,6 +3,35 @@
 #include <sstream>
 #include <iostream>
 
+// Accumulate tangents per vertex
+static void accumulateTangent(
+    unsigned int i0, unsigned int i1, unsigned int i2,
+    const std::vector<float>& vertices,
+    const std::vector<float>& texCoords,
+    std::vector<glm::vec3>& tangentSums,
+    std::vector<int>& tangentCounts
+) {
+    glm::vec3 p0(vertices[i0*3], vertices[i0*3+1], vertices[i0*3+2]);
+    glm::vec3 p1(vertices[i1*3], vertices[i1*3+1], vertices[i1*3+2]);
+    glm::vec3 p2(vertices[i2*3], vertices[i2*3+1], vertices[i2*3+2]);
+
+    glm::vec2 uv0(texCoords[i0*2], texCoords[i0*2+1]);
+    glm::vec2 uv1(texCoords[i1*2], texCoords[i1*2+1]);
+    glm::vec2 uv2(texCoords[i2*2], texCoords[i2*2+1]);
+
+    glm::vec3 deltaPos1 = p1 - p0;
+    glm::vec3 deltaPos2 = p2 - p0;
+    glm::vec2 deltaUV1 = uv1 - uv0;
+    glm::vec2 deltaUV2 = uv2 - uv0;
+
+    float r = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
+    glm::vec3 tangent = (deltaPos1 * deltaUV2.y - deltaPos2 * deltaUV1.y) * r;
+
+    tangentSums[i0] += tangent; tangentCounts[i0]++;
+    tangentSums[i1] += tangent; tangentCounts[i1]++;
+    tangentSums[i2] += tangent; tangentCounts[i2]++;
+}
+
 RawModel OBJLoader::loadObjModel(const std::string& fileName, Loader& loader) {
     std::ifstream file("res/" + fileName + ".obj");
 
@@ -22,6 +51,10 @@ RawModel OBJLoader::loadObjModel(const std::string& fileName, Loader& loader) {
 
     std::unordered_map<Vertex, unsigned int, VertexHasher> uniqueVertexMap;
     unsigned int nextIndex = 0;
+
+    // tangent accumulators
+    std::vector<glm::vec3> tangentSums;
+    std::vector<int> tangentCounts;
 
     std::string line;
     while (std::getline(file, line)) {
@@ -49,26 +82,53 @@ RawModel OBJLoader::loadObjModel(const std::string& fileName, Loader& loader) {
                 faceVertices.push_back(token);
             }
 
-            // Triangulate face (fan method)
+            // triangulate (fan method)
             for (size_t i = 1; i < faceVertices.size() - 1; ++i) {
-                processVertex(faceVertices[0], positions, texCoords0, normals0, uniqueVertexMap, nextIndex, vertices, texCoords, normals, indices);
-                processVertex(faceVertices[i], positions, texCoords0, normals0, uniqueVertexMap, nextIndex, vertices, texCoords, normals, indices);
-                processVertex(faceVertices[i + 1], positions, texCoords0, normals0, uniqueVertexMap, nextIndex, vertices, texCoords, normals, indices);
+                unsigned int i0 = processVertex(faceVertices[0], positions, texCoords0, normals0,
+                                                uniqueVertexMap, nextIndex,
+                                                vertices, texCoords, normals, indices);
+                unsigned int i1 = processVertex(faceVertices[i], positions, texCoords0, normals0,
+                                                uniqueVertexMap, nextIndex,
+                                                vertices, texCoords, normals, indices);
+                unsigned int i2 = processVertex(faceVertices[i+1], positions, texCoords0, normals0,
+                                                uniqueVertexMap, nextIndex,
+                                                vertices, texCoords, normals, indices);
+
+                if (tangentSums.size() < nextIndex) {
+                    tangentSums.resize(nextIndex, glm::vec3(0.0f));
+                    tangentCounts.resize(nextIndex, 0);
+                }
+
+                accumulateTangent(i0, i1, i2, vertices, texCoords, tangentSums, tangentCounts);
             }
         }
     }
 
     file.close();
 
+    // flatten tangents
+    std::vector<float> tangents;
+    tangents.reserve(vertices.size());
+    for (size_t i = 0; i < tangentSums.size(); i++) {
+        glm::vec3 avg = tangentCounts[i] > 0 ?
+                        glm::normalize(tangentSums[i] / (float)tangentCounts[i]) :
+                        glm::vec3(0.0f, 0.0f, 0.0f);
+
+        tangents.push_back(avg.x);
+        tangents.push_back(avg.y);
+        tangents.push_back(avg.z);
+    }
+
     return loader.loadToVAO(
         vertices.data(), vertices.size() * sizeof(float),
         texCoords.data(), texCoords.size() * sizeof(float),
         normals.data(), normals.size() * sizeof(float),
+        tangents.data(), tangents.size() * sizeof(float),
         indices.data(), indices.size() * sizeof(unsigned int)
     );
 }
 
-void OBJLoader::processVertex(
+unsigned int OBJLoader::processVertex(
     const std::string& token,
     const std::vector<glm::vec3>& positions,
     const std::vector<glm::vec2>& texCoords0,
@@ -96,7 +156,7 @@ void OBJLoader::processVertex(
     auto it = uniqueVertexMap.find(vertex);
     if (it != uniqueVertexMap.end()) {
         indices.push_back(it->second);
-        return;
+        return it->second;
     }
 
     glm::vec3 pos = positions[v];
@@ -114,5 +174,6 @@ void OBJLoader::processVertex(
     normals.push_back(norm.z);
 
     uniqueVertexMap[vertex] = nextIndex;
-    indices.push_back(nextIndex++);
+    indices.push_back(nextIndex);
+    return nextIndex++;
 }

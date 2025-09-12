@@ -37,13 +37,12 @@ Renderer::Renderer(StaticShader& shader) :shader(shader){
 }
 
 void Renderer::prepare() {
-    glViewport(0,0, display.getWidth(), display.getHeight());
     glEnable(GL_DEPTH_TEST);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
 }
 
-void Renderer::render(std::unordered_map<TexturedModel*, std::vector<Entity*>>& entities, unsigned int depthCubeMap) {
+void Renderer::render(std::unordered_map<TexturedModel*, std::vector<Entity*>>& entities) {
 
     for(const auto& pair : entities) {
         TexturedModel* model = pair.first;
@@ -55,9 +54,6 @@ void Renderer::render(std::unordered_map<TexturedModel*, std::vector<Entity*>>& 
         }
         unbindTexturedModel();
     }
-    
-    glActiveTexture(GL_TEXTURE2);
-    glBindTexture(GL_TEXTURE_CUBE_MAP, depthCubeMap);
 }
 
 void Renderer::prepareTexturedModel(TexturedModel& model) {
@@ -66,10 +62,10 @@ void Renderer::prepareTexturedModel(TexturedModel& model) {
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
     glEnableVertexAttribArray(2);
+    glEnableVertexAttribArray(3);
 
     ModelTexture diff = model.getDiffMap();
 
-    shader.loadFakeLightingVariable(diff.IsUseFakeLighting());
     shader.loadShininess(model.getShininess());
 
     glActiveTexture(GL_TEXTURE0);
@@ -77,6 +73,9 @@ void Renderer::prepareTexturedModel(TexturedModel& model) {
 
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, model.getSpecMap().getID());
+
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D, model.getNormalMap().getID());
 
 }
 
@@ -89,6 +88,7 @@ void Renderer::unbindTexturedModel() {
     glDisableVertexAttribArray(0);
     glDisableVertexAttribArray(1);
     glDisableVertexAttribArray(2);
+    glEnableVertexAttribArray(3);
     glBindVertexArray(0);
 }
 

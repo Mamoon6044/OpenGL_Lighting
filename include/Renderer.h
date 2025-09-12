@@ -14,7 +14,7 @@ class Renderer {
         Renderer(StaticShader& shader);
 
         void prepare();
-        void render(std::unordered_map<TexturedModel*, std::vector<Entity*>>& entities, unsigned int depthCubeMap);
+        void render(std::unordered_map<TexturedModel*, std::vector<Entity*>>& entities);
         void enableCulling();
         void disableCulling();
 

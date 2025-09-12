@@ -7,13 +7,11 @@
 class Loader {
 
     public:
-        RawModel loadToVAO(float positions[], size_t sizeP, float texCoords[], size_t sizeT,  float normals[], size_t sizeN, unsigned int indices[], size_t sizeI);
+        RawModel loadToVAO(float positions[], size_t sizeP, float texCoords[], size_t sizeT,  float normals[], size_t sizeN, float tangents[], size_t sizeTa, unsigned int indices[], size_t sizeI);
         RawModel loadToVAO(float positions[], size_t sizeP);
 
         void cleanUp();
 
-        unsigned int loadDepthFBO(int shadow_width, int shadow_height);
-        unsigned int loadDepthCubeMap(int shadow_width, int shadow_height);
         unsigned int loadTexture(const std::string&  fileName);
 
     private:

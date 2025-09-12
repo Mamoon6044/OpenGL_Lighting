@@ -31,7 +31,7 @@ private:
         }
     };
 
-    static void processVertex(
+    static unsigned int processVertex(
         const std::string& token,
         const std::vector<glm::vec3>& positions,
         const std::vector<glm::vec2>& texCoords0,

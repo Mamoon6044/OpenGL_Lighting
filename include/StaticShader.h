@@ -18,11 +18,6 @@ class StaticShader : public ShaderProgram {
         void loadProjectionMatrix(glm::mat4 projection);
         void loadViewMatrix(Camera& camera);
 
-        void loadFakeLightingVariable(bool useFakeLighting);
-
-        void loadFarPlane(float far_plane);
-        void loadShadows(bool shadows);
-
         void loadDirLight(glm::vec3 direction, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular);
         void loadPointLight(int index, glm::vec3 position, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular, float con, float lin, float quad);
         void loadSpotLight(glm::vec3 position, glm::vec3 direction, float cutoff, float outCutoff, float con, float lin, float quad, 
@@ -42,14 +37,9 @@ class StaticShader : public ShaderProgram {
         int location_projectionMatrix;
         int location_viewMatrix;
 
-        int location_useFakeLighting;
-
         int location_skyColour;
 
         int location_viewPos;
-
-        int location_farPlane;
-        int location_shadows;
 
         int location_dirLight_direction;
         int location_dirLight_ambient;
@@ -79,8 +69,6 @@ class StaticShader : public ShaderProgram {
         int location_material_specMap;
         int location_material_normalMap;
         int location_material_shininess;
-
-        int location_depthMap;
 
         Maths maths;
 };

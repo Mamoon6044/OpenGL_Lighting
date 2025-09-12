@@ -4,13 +4,14 @@
 #include <stb/stb_image.h>
 #include <iostream>
 
-RawModel Loader::loadToVAO(float positions[], size_t sizeP, float texCoords[], size_t sizeT, float normals[], size_t sizeN, unsigned int indices[], size_t sizeI) {
+RawModel Loader::loadToVAO(float positions[], size_t sizeP, float texCoords[], size_t sizeT, float normals[], size_t sizeN, float tangents[], size_t sizeTa, unsigned int indices[], size_t sizeI) {
 
     int vaoID = createVAO();
     bindIndicesBuffer(indices, sizeI);
     storeDataInAttributeList(0, 3, positions, sizeP);
     storeDataInAttributeList(1, 2, texCoords, sizeT);
     storeDataInAttributeList(2, 3, normals, sizeN);
+    storeDataInAttributeList(3, 3, tangents, sizeTa);
     unbindVAO();
     return RawModel(vaoID, sizeI/sizeof(unsigned int));
 }
@@ -41,37 +42,6 @@ GLuint Loader::createVAO() {
     vaos.push_back(VAO);
     glBindVertexArray(VAO);
     return VAO;
-}
-
-unsigned int Loader::loadDepthFBO(int shadow_width, int shadow_height){
-    unsigned int depthCubeMap = loadDepthCubeMap(shadow_width, shadow_height);
-    unsigned int FboID;
-    glGenFramebuffers(1, &FboID);
-    glBindFramebuffer(GL_FRAMEBUFFER, FboID);
-    glFramebufferTexture(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, depthCubeMap, 0);
-    glDrawBuffer(GL_NONE);
-    glReadBuffer(GL_NONE);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    return FboID;
-}
-
-unsigned int Loader::loadDepthCubeMap(int shadow_width, int shadow_height){
-
-    unsigned int textureID;
-    glGenTextures(1, &textureID);
-    glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
-    for(int i=0; i<6; i++){
-            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_DEPTH_COMPONENT, shadow_width, shadow_height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-        }
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-    textures.push_back(textureID);
-
-    return textureID;
 }
 
 unsigned int Loader::loadTexture(const std::string& fileName) {

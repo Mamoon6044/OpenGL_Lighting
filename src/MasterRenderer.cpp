@@ -1,15 +1,9 @@
 #include "MasterRenderer.h"
 
-MasterRenderer::MasterRenderer(StaticShader& shader, ShadowShader& sShader, Loader& loader) :shader(shader), renderer(shader), sShader(sShader), 
-        sRenderer(sShader), loader(loader) {
+MasterRenderer::MasterRenderer(StaticShader& shader) :shader(shader), renderer(shader){
 }
 
 void MasterRenderer::render(Camera& camera) {
-
-    sShader.start();
-    sRenderer.prepare(loader);
-    sRenderer.render(entities);
-    sShader.stop();
 
     renderer.prepare();
     shader.start();
@@ -18,7 +12,7 @@ void MasterRenderer::render(Camera& camera) {
     shader.loadSpotLight(camera.getPosition()-glm::vec3(0,0.6,0), camera.getDirection(), glm::cos(glm::radians(22.5f)), glm::cos(glm::radians(27.5f)), 
         1.0, 0.03, 0.002, glm::vec3(0.0,0.0,0.0), glm::vec3(1.0,1.0,1.0), glm::vec3(1.0,1.0,1.0));
 
-    renderer.render(entities, loader.loadDepthCubeMap(1024,1024));
+    renderer.render(entities);
     shader.stop();
     //entities.clear();
 }

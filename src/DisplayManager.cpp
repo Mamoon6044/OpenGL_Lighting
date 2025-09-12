@@ -28,7 +28,7 @@ void DisplayManager::createDisplay() {
 
     glfwSwapInterval(2);
             
-    //glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 

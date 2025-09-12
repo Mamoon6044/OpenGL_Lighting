@@ -6,7 +6,6 @@
 #include "Camera.h"
 #include "LightSource.h"
 #include "DisplayManager.h"
-#include "ShadowShader.h"
 #include "MasterRenderer.h"
 #include "OBJLoader.h"
 #include "RawModel.h"
@@ -21,8 +20,7 @@ int main() {
 
     Loader loader;
     StaticShader shader;
-	ShadowShader sShader;
-    MasterRenderer renderer(shader,sShader, loader);
+    MasterRenderer renderer(shader);
 	OBJLoader objLoader;
 
 	std::vector<Entity>entities;
@@ -115,12 +113,6 @@ int main() {
 	entities.emplace_back(hallway_wallModel, glm::vec3(0,0,0), 0,0,0,0.03);
 	entities.emplace_back(hallway_doorModel, glm::vec3(0,0,0), 0,0,0,0.03);
 	entities.emplace_back(hallway_planksModel, glm::vec3(0,0,0), 0,0,0,0.03);
-
-	RawModel rawCube = objLoader.loadObjModel("cube", loader);
-	ModelTexture boxDiff = loader.loadTexture("container");
-	ModelTexture boxSpec = loader.loadTexture("containerSpec");
-	TexturedModel boxModel(rawCube, boxDiff, boxSpec, floorNormal, 512);
-	entities.emplace_back(boxModel, glm::vec3(0,1,10), 0,0,0,0.25);
 
 	Camera camera(myWindow.getWindow(), myWindow);
 

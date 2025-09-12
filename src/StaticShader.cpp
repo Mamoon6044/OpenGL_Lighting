@@ -16,13 +16,8 @@ void StaticShader::getAllUniformLocations() {
     location_projectionMatrix = getUniformLocation("projectionMatrix");
     location_viewMatrix = getUniformLocation("viewMatrix");
 
-    location_useFakeLighting = getUniformLocation("useFakeLighting");
-
     location_viewPos = getUniformLocation("viewPos");
     location_skyColour = getUniformLocation("skyColour");
-
-    location_farPlane = getUniformLocation("farPlane");
-    location_shadows = getUniformLocation("shadows");
 
     location_dirLight_direction = getUniformLocation("dirLight.direction");
     location_dirLight_ambient = getUniformLocation("dirLight.ambient");
@@ -67,14 +62,6 @@ void StaticShader::loadTransformationMatrix(glm::mat4 matrix) {
     ShaderProgram::loadMatrix(location_transformationMatrix, matrix);
 }
 
-void StaticShader::loadFarPlane(float far_plane){
-    ShaderProgram::loadFloat(location_farPlane, far_plane);
-}
-void StaticShader::loadShadows(bool shadows){
-    ShaderProgram::loadFloat(location_shadows, shadows);
-}
-
-
 void StaticShader::loadDirLight(glm::vec3 direction, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular){
     ShaderProgram::loadVector(location_dirLight_direction, direction);
     ShaderProgram::loadVector(location_dirLight_ambient, ambient);
@@ -111,7 +98,6 @@ void StaticShader::loadMaterial() {
     ShaderProgram::loadInt(location_material_diffMap, 0);
     ShaderProgram::loadInt(location_material_specMap, 1);
     ShaderProgram::loadInt(location_material_normalMap, 2);
-    ShaderProgram::loadInt(location_depthMap, 3);
 }
 void StaticShader::loadShininess(float shininess){
     ShaderProgram::loadFloat(location_material_shininess, shininess);
@@ -125,10 +111,6 @@ void StaticShader::loadViewMatrix(Camera& camera) {
     glm::mat4 viewMatrix = maths.createViewMatrix(camera);
     
     ShaderProgram::loadMatrix(location_viewMatrix, viewMatrix);
-}
-
-void StaticShader::loadFakeLightingVariable(bool useFakeLighting){
-    ShaderProgram::loadBoolean(location_useFakeLighting, useFakeLighting);
 }
 
 void StaticShader::loadProjectionMatrix(glm::mat4 projection) {
